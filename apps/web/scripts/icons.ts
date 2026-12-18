@@ -23,4 +23,24 @@ await render(square, 410)
   .extend({ top: 51, bottom: 51, left: 51, right: 51, background: '#1c1f26' })
   .png()
   .toFile(`${out}/icon-maskable-512.png`)
-console.log('icons written to', out)
+
+// favicon.ico for browsers without SVG favicons (Safari before 26): 16 and 32 px PNGs in
+// one ICO container — sharp cannot write ICO, the format is a small header and a directory.
+const sizes = [16, 32]
+const pngs = await Promise.all(sizes.map((size) => render(rounded, size).png().toBuffer()))
+const header = Buffer.alloc(6 + 16 * sizes.length)
+header.writeUInt16LE(1, 2) // type: icon
+header.writeUInt16LE(sizes.length, 4)
+let offset = header.length
+sizes.forEach((size, i) => {
+  const entry = 6 + 16 * i
+  header.writeUInt8(size, entry) // width
+  header.writeUInt8(size, entry + 1) // height
+  header.writeUInt16LE(1, entry + 4) // colour planes
+  header.writeUInt16LE(32, entry + 6) // bits per pixel
+  header.writeUInt32LE(pngs[i]!.length, entry + 8)
+  header.writeUInt32LE(offset, entry + 12)
+  offset += pngs[i]!.length
+})
+await Bun.write('public/favicon.ico', Buffer.concat([header, ...pngs]))
+console.log('icons written to', out, 'and public/favicon.ico')

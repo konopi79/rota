@@ -28,7 +28,16 @@ export const metadata: Metadata = {
   // manifest; without `apple-mobile-web-app-capable` the icon opens a Safari tab.
   appleWebApp: { capable: true, title: 'ROTA', statusBarStyle: 'default' },
   other: { 'apple-mobile-web-app-capable': 'yes' },
-  icons: { apple: '/icons/apple-touch-icon.png' },
+  // Setting `icons` replaces the `app/icon.svg` file convention, so the favicon is listed
+  // here too — without it no page linked one. favicon.ico (scripts/icons.ts) for browsers
+  // without SVG favicons.
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '16x16 32x32' },
+      { url: '/icon.svg', type: 'image/svg+xml' },
+    ],
+    apple: '/icons/apple-touch-icon.png',
+  },
 }
 
 export const viewport: Viewport = {
